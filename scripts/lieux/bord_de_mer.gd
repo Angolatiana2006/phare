@@ -1,6 +1,7 @@
 extends Lieu
 const FOND = preload("res://assets/images/backgrounds/plage.png")
 const LUEUR = preload("res://assets/images/effects/lueur.png")
+## Scène 1 : la plage après le naufrage. Le chemin mène à la carte.
 
 const ROCHERS := [Vector2(430, 170), Vector2(560, 600), Vector2(820, 130), Vector2(300, 250), Vector2(960, 540)]
 
@@ -21,6 +22,7 @@ func _objectif() -> String:
 
 func _draw() -> void:
 	draw_texture(FOND, Vector2.ZERO)
+	# Scintillements de lune sur l'eau et respiration de l'écume.
 	var t := Time.get_ticks_msec() / 1000.0
 	for i in 14:
 		var y := 40.0 + i * 49.0
@@ -33,5 +35,6 @@ func _draw() -> void:
 	ecrire("Pont →", Vector2(1210, 240), 24)
 
 
+## Rafraîchit l'affichage à chaque image (lumières et reflets animés). Aucune logique de jeu.
 func _process(_delta: float) -> void:
 	queue_redraw()

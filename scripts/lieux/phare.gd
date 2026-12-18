@@ -1,4 +1,9 @@
 extends Lieu
+const FOND = preload("res://assets/images/backgrounds/phare.png")
+const FOND_ALLUME = preload("res://assets/images/backgrounds/phare_allume.png")
+const INTERIEUR = preload("res://assets/images/backgrounds/phare_interieur.png")
+const FAISCEAU = preload("res://assets/images/effects/faisceau.png")
+const LUEUR = preload("res://assets/images/effects/lueur.png")
 ## Scène finale : Robert devant le phare, la porte, puis la lampe à l'intérieur.
 
 var _dedans := false
@@ -92,28 +97,26 @@ func _objectif() -> String:
 
 
 func _draw() -> void:
+	var t := Time.get_ticks_msec() / 1000.0
 	if _dedans:
-		draw_rect(Rect2(0, 0, 1280, 720), Color("2A2B30"))
-		draw_rect(Rect2(340, 90, 600, 630), Color("9A9CA3"))
-		for i in 8:
-			draw_rect(Rect2(360, 640 - i * 62, 90, 40), Color("77787E"))
-		draw_circle(Vector2(640, 220), 70, Color("55575E"))
-		draw_circle(Vector2(640, 220), 36, Color("33353C"))
+		draw_texture(INTERIEUR, Vector2.ZERO)
+		var reflet := 0.8 + 0.2 * sin(t * 1.3)
+		draw_texture_rect(LUEUR, Rect2(560, 100, 160, 160), false, Color(1.0, 0.84, 0.45, 0.22 * reflet))
 		ecrire("Lampe du phare", Vector2(640, 120), 20)
 		return
 	var allume := GameState.a_drapeau("phare_allume")
-	draw_rect(Rect2(0, 0, 1280, 720), Color("17264D") if allume else Color("5E6470"))
-	draw_rect(Rect2(230, 440, 1050, 280), Color("8B8C90"))
-	draw_rect(Rect2(0, 300, 230, 420), Color("123A63"))
-	for p in [Vector2(300, 580), Vector2(420, 660), Vector2(1100, 560), Vector2(1200, 640), Vector2(250, 420)]:
-		ellipse(p, Vector2(55, 34), Color("5C5E64"))
+	draw_texture(FOND_ALLUME if allume else FOND, Vector2.ZERO)
 	if allume:
-		draw_colored_polygon(PackedVector2Array([Vector2(830, 95), Vector2(0, 110), Vector2(0, 330)]), Color(1.0, 0.92, 0.45, 0.45))
-		draw_circle(Vector2(880, 95), 110, Color(1.0, 0.92, 0.45, 0.4))
-	draw_colored_polygon(PackedVector2Array([Vector2(800, 460), Vector2(835, 120), Vector2(925, 120),
-			Vector2(960, 460)]), Color("F4F4F4") if allume else Color("C9CACD"))
-	for y in [200, 310]:
-		draw_rect(Rect2(826, y, 108, 40), Color("77787E"))
-	draw_rect(Rect2(843, 72, 74, 48), Color("FFE45C") if allume else Color("33353C"))
-	draw_colored_polygon(PackedVector2Array([Vector2(830, 72), Vector2(880, 34), Vector2(930, 72)]), Color("55575E"))
-	draw_rect(Rect2(852, 386, 56, 74), Color("3E2817"))
+		# Faisceau qui balaie lentement la lande et la mer.
+		var angle := PI + sin(t * 0.5) * 0.22
+		draw_set_transform(Vector2(880, 88), angle, Vector2(1.05, 0.9))
+		draw_texture(FAISCEAU, Vector2(0, -128), Color(1.0, 0.9, 0.62, 0.42))
+		draw_set_transform(Vector2.ZERO)
+		draw_texture_rect(LUEUR, Rect2(820, 28, 120, 120), false, Color(1.0, 0.9, 0.6, 0.6))
+	ecrire("← Carte", Vector2(90, 590), 20)
+
+
+## Rafraîchit l'affichage (faisceau et reflets animés) quand c'est utile. Aucune logique de jeu.
+func _process(_delta: float) -> void:
+	if _dedans or GameState.a_drapeau("phare_allume"):
+		queue_redraw()

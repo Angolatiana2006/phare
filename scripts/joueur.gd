@@ -1,11 +1,13 @@
 class_name Joueur
 extends CharacterBody2D
+
+const Art = preload("res://scripts/art.gd")
 ## Personnage contrôlé par le joueur (vue de dessus).
 ## Déplacement : flèches ou ZQSD. Interaction : E, Espace ou Entrée.
 ## Remplacez le dessin (_draw) par un AnimatedSprite2D pour habiller le personnage.
 
 @export var vitesse := 240.0
-@export var couleur := Color("76B729")
+@export var couleur := Color("5CB85C")
 
 
 func _ready() -> void:
@@ -51,8 +53,16 @@ func _on_zone_area_exited(cible: Area2D) -> void:
 		cible.set_proche(false)
 
 
+var _face := 1.0
+
+
+func _process(_delta: float) -> void:
+	if absf(velocity.x) > 1.0:
+		_face = signf(velocity.x)
+	if velocity.length() > 1.0 and not Dialogue.actif and not Transition.occupe:
+		AudioManager.pas()
+	queue_redraw()
+
+
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, 18, couleur)
-	draw_arc(Vector2.ZERO, 18, 0, TAU, 32, Color("222E76"), 3.0)
-	draw_circle(Vector2(-6, -4), 3, Color("222E76"))
-	draw_circle(Vector2(6, -4), 3, Color("222E76"))
+	Art.perso(self, Vector2.ZERO, "Corentin", velocity.length() > 1.0, _face)

@@ -43,5 +43,5 @@ func _draw() -> void:
 	draw_rect(rect, Color.WHITE, false, 3.0)
 	var police := ThemeDB.fallback_font
 	var origine := Vector2(-taille.x / 2.0, 6)
-	draw_multiline_string_outline(police, origine, libelle, HORIZONTAL_ALIGNMENT_CENTER, taille.x, 18, -1, 6, Color("101830"))
+	draw_multiline_string_outline(police, origine, libelle, HORIZONTAL_ALIGNMENT_CENTER, taille.x, 18, -1, 6, Color("3A2E28"))
 	draw_multiline_string(police, origine, libelle, HORIZONTAL_ALIGNMENT_CENTER, taille.x, 18, -1, Color.WHITE)
