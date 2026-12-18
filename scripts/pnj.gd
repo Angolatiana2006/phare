@@ -1,5 +1,6 @@
 class_name Pnj
 extends Interactif
+
 ## Personnage non joueur. Une pression sur E lance son dialogue.
 ##
 ## dialogue_id           : dialogue joué par défaut (identifiant dans dialogues.json)
@@ -21,10 +22,15 @@ func interagir() -> void:
 		await Dialogue.jouer(id)
 
 
+var _marche := false
+var _face := 1.0
+
+
+func _process(_delta: float) -> void:
+	queue_redraw()
+
+
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, 22, couleur)
-	draw_arc(Vector2.ZERO, 22, 0, TAU, 32, Color("101830"), 3.0)
-	draw_circle(Vector2(-7, -5), 3, Color("101830"))
-	draw_circle(Vector2(7, -5), 3, Color("101830"))
-	_dessiner_texte(nom_affiche, Vector2(0, -34))
+	Art.perso(self, Vector2.ZERO, nom_affiche, _marche, _face)
+	_dessiner_texte(nom_affiche, Vector2(0, -66))
 	_dessiner_invite()

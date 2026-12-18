@@ -13,6 +13,8 @@ func _ready() -> void:
 
 func _draw() -> void:
 	super()
-	bateau(Vector2(360, 420 + sin(temps * 2.2) * 12.0), Color("8A5A33"), [Color("76B729")])
-	var police := ThemeDB.fallback_font
-	draw_string(police, Vector2(0, 110), "PHARE DE KERLOUAN", HORIZONTAL_ALIGNMENT_CENTER, 960, 52, Color.WHITE)
+	bateau(Vector2(360, 420 + sin(temps * 2.2) * 12.0), Color("8A5A33"), ["Corentin"])
+	var police := Art.POLICE_TITRE
+	draw_string_outline(police, Vector2(0, 110), "PHARE DE KERLOUAN", HORIZONTAL_ALIGNMENT_CENTER, 960, 56, 10,
+			Color(0.02, 0.03, 0.06, 0.8))
+	draw_string(police, Vector2(0, 110), "PHARE DE KERLOUAN", HORIZONTAL_ALIGNMENT_CENTER, 960, 56, Color("F3E9D2"))

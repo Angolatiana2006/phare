@@ -14,7 +14,12 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if proche or Dialogue.actif or trajet == Vector2.ZERO:
+	queue_redraw()
+	_marche = not (proche or Dialogue.actif or trajet == Vector2.ZERO)
+	if not _marche:
 		return
+	var avant := position.x
 	_distance += delta * allure
 	position = _origine + trajet.normalized() * pingpong(_distance, trajet.length())
+	if absf(position.x - avant) > 0.01:
+		_face = signf(position.x - avant)
