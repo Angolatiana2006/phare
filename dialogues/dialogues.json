@@ -203,6 +203,100 @@
         "texte": "Aidez-le à atteindre le gardien du phare sans toucher les obstacles."
       }
     ]
+  },
+  "robert_rencontre": {
+    "lignes": [
+      {
+        "nom": "Narrateur",
+        "texte": "Corentin arrive devant le phare. Un homme mystérieux se tient là."
+      },
+      {
+        "nom": "Robert",
+        "texte": "Qui es-tu ? Que veux-tu ?"
+      },
+      {
+        "nom": "Corentin",
+        "texte": "Je m'appelle Corentin. Mon bateau s'est dérivé sur cette île et un villageois m'a envoyé vous voir."
+      },
+      {
+        "nom": "Corentin",
+        "texte": "Et je pense que vous pouvez m'aider, vous pouvez allumer le phare s'il vous plaît, j'ai l'ampoule."
+      },
+      {
+        "nom": "Robert",
+        "texte": "Le phare ? Personne ne l'a allumé depuis longtemps."
+      },
+      {
+        "nom": "Corentin",
+        "texte": "Mes amis vont venir me chercher. Mais ils ont besoin de sa lumière."
+      },
+      {
+        "nom": "Robert",
+        "texte": "J'ai été gardien du phare depuis longtemps. J'ai gardé cette clé."
+      },
+      {
+        "nom": "Robert",
+        "texte": "Prends-la. Et rallume cette lumière."
+      },
+      {
+        "nom": "Corentin",
+        "texte": "Merci Robert. Je ne vous décevrai pas."
+      },
+      {
+        "nom": "Robert",
+        "texte": "Va. Allume cette lumière."
+      }
+    ],
+    "donne_objet": "Clé du phare",
+    "pose_drapeau": "cle_phare_obtenue"
+  },
+  "robert_apres": {
+    "lignes": [
+      {
+        "nom": "Robert",
+        "texte": "Va. Allume cette lumière."
+      }
+    ]
+  },
+  "porte_ouverte": {
+    "lignes": [
+      {
+        "nom": "Narrateur",
+        "texte": "Corentin ouvre la porte du phare avec la clé."
+      }
+    ],
+    "pose_drapeau": "porte_ouverte"
+  },
+  "ampoule_posee": {
+    "lignes": [
+      {
+        "nom": "Narrateur",
+        "texte": "Il remplace l'ampoule."
+      }
+    ]
+  },
+  "phare_allume": {
+    "lignes": [
+      {
+        "nom": "Narrateur",
+        "texte": "Le phare s'allume."
+      }
+    ]
+  },
+  "fin_bateau": {
+    "lignes": [
+      {
+        "nom": "Narrateur",
+        "texte": "Au loin, un bateau approche."
+      }
+    ]
+  },
+  "fin_sauve": {
+    "lignes": [
+      {
+        "nom": "Narrateur",
+        "texte": "Corentin est sauvé."
+      }
+    ]
   }
-  
 }
