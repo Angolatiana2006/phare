@@ -55,5 +55,28 @@
       }
     ],
     "pose_drapeau": "naufrage_vu"
-  }  
+  },
+  "carte_intro": {
+    "lignes": [
+      {
+        "nom": "Narrateur",
+        "texte": "Corentin rejoint le village, mais il voit déjà que le pont est cassé, alors il ne peut pas traverser."
+      },
+      {
+        "nom": "Narrateur",
+        "texte": "Trouver et rassembler les bons matériaux pour réparer le pont."
+      }
+    ]
+  },
+  "pont_repare": {
+    "lignes": [
+      {
+        "nom": "Narrateur",
+        "texte": "Le pont est réparé, Corentin peut avancer."
+      }
+    ],
+    "pose_drapeau": "pont_annonce"
+  }
+  
+  
 }
