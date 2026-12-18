@@ -7,6 +7,16 @@ const DUREE := 30.0
 const TYPES := [["Planche", "planche", true], ["Clous", "clous", true], ["Corde", "corde", true],
 		["Feuille", "feuille", false], ["Pierre", "pierre", false], ["Branche pourrie", "branche", false]]
 const PANIER_BON := Rect2(90, 440, 360, 200)
+const FOND = preload("res://assets/images/environments/atelier_pont.png")
+const LUEUR = preload("res://assets/images/effects/lueur.png")
+const OBJETS := {
+	"planche": preload("res://assets/images/objects/planche.png"),
+	"clous": preload("res://assets/images/objects/clous.png"),
+	"corde": preload("res://assets/images/objects/corde.png"),
+	"feuille": preload("res://assets/images/objects/feuille.png"),
+	"pierre": preload("res://assets/images/objects/pierre.png"),
+	"branche": preload("res://assets/images/objects/branche.png"),
+}
 const PANIER_MAUVAIS := Rect2(830, 440, 360, 200)
 
 var _score := 0
@@ -14,6 +24,13 @@ var _temps := DUREE
 ## Objet courant (indice 0) suivi des objets à venir.
 var _file: Array = []
 var _sac: Array = []
+# --- État purement visuel (game feel)
+var _vols: Array = []            # objets qui volent vers une caisse
+var _eclat_caisse := [-10.0, -10.0]
+var _apparition := 0.0
+var _barre := 0.0
+var _erreur_t := -10.0
+var _dernier_tic := -1
 
 
 func _ready() -> void:
@@ -59,9 +76,13 @@ func _unhandled_input(event: InputEvent) -> void:
 func _trier(panier_des_bons: bool) -> void:
 	var objet: Array = _file[0]
 	if panier_des_bons != objet[2]:
+		AudioManager.jouer("error")
+		_retour_erreur(panier_des_bons)
 		var bonne := "bon" if objet[2] else "mauvais"
 		terminer(false, _score, "Erreur : « %s » est un %s matériau." % [objet[0], bonne])
 		return
+	AudioManager.jouer("correct")
+	_retour_succes(objet, panier_des_bons)
 	_score += 1
 	_file.pop_front()
 	_file.append(_tirer())
@@ -69,50 +90,86 @@ func _trier(panier_des_bons: bool) -> void:
 		terminer(true, _score)
 
 
+func _maintenant() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+
+func _retour_succes(objet: Array, gauche: bool) -> void:
+	var cible := Vector2(302, 560) if gauche else Vector2(977, 560)
+	_vols.append({"forme": objet[1], "cible": cible, "t": _maintenant()})
+	_eclat_caisse[0 if gauche else 1] = _maintenant() + 0.32
+	_apparition = _maintenant()
+	get_tree().create_timer(0.32).timeout.connect(func():
+		Effets.particules("bois", cible + Vector2(0, -60))
+		Effets.particules("etincelles", cible + Vector2(0, -60), 14)
+		Effets.texte_flottant(cible + Vector2(0, -90), "+1"))
+	Effets.secousse(0.12)
+
+
+func _retour_erreur(gauche: bool) -> void:
+	_erreur_t = _maintenant()
+	var cible := Vector2(302, 560) if gauche else Vector2(977, 560)
+	Effets.particules("debris", cible + Vector2(0, -60))
+	Effets.texte_flottant(Vector2(640, 300), "Mauvaise caisse !", Color("FF8A7A"), 38)
+
+
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 1280, 720), Color("4A4034"))
-	ecrire("Temps : %d s" % ceili(_temps), Vector2(180, 55), 32)
-	ecrire("Bien classés : %d / %d" % [_score, OBJECTIF], Vector2(1080, 55), 32)
-	barre(Rect2(340, 90, 600, 26), float(_score) / OBJECTIF, Color("76B729"))
-	ecrire("À trier", Vector2(640, 170), 22)
-	draw_circle(Vector2(640, 280), 95, Color("EFE7D2"))
-	_dessiner_objet(_file[0][1], Vector2(640, 280), 1.0)
-	ecrire(_file[0][0], Vector2(640, 415), 30)
-	ecrire("Ensuite :", Vector2(850, 230), 18)
-	for i in range(1, _file.size()):
-		var p := Vector2(790 + i * 100, 285)
-		draw_circle(p, 42, Color("BFB6A0"))
-		_dessiner_objet(_file[i][1], p, 0.45)
-	draw_rect(PANIER_BON, Color("3E7D45"))
-	draw_rect(PANIER_MAUVAIS, Color("9B3B32"))
-	ecrire("← BONS matériaux", PANIER_BON.get_center(), 30)
-	ecrire("MAUVAIS matériaux →", PANIER_MAUVAIS.get_center(), 30)
+	# Atelier éclairé à la lanterne : caisses et établi sont peints dans le fond.
+	draw_texture(FOND, Vector2.ZERO)
+	ecrire("ATELIER DU PHARE  •  TRI DES MATÉRIAUX", Vector2(640, 42), 30)
+	_dessiner_chrono(Vector2(175, 125))
+	ecrire("Bien classés : %d / %d" % [_score, OBJECTIF], Vector2(1080, 125), 26, Color("F0E5D0"))
+	var t := Time.get_ticks_msec() / 1000.0
+	_barre = lerpf(_barre, float(_score) / OBJECTIF, 0.15)
+	barre(Rect2(340, 150, 600, 22), _barre, Color("68A85A"))
+	# Éclat des caisses quand un objet y tombe.
+	for i in 2:
+		var e := clampf(1.0 - (t - _eclat_caisse[i]) / 0.45, 0.0, 1.0)
+		if e > 0.0 and t >= _eclat_caisse[i]:
+			draw_texture_rect(LUEUR, Rect2(Vector2(65 + i * 675, 420), Vector2(475, 280)), false,
+					Color(0.6, 1.0, 0.6, 0.5 * e) if i == 0 else Color(1.0, 0.6, 0.5, 0.5 * e))
+	draw_texture_rect(LUEUR, Rect2(470, 190, 340, 260), false, Color(1.0, 0.75, 0.4, 0.22 + 0.03 * sin(t * 3.0)))
+	ecrire("OBJET À TRIER", Vector2(640, 225), 22, Color("D7B982"))
+	var pop := clampf((t - _apparition) / 0.3, 0.0, 1.0)
+	var tremble := Vector2(sin(t * 90.0) * 10.0, 0) * clampf(1.0 - (t - _erreur_t) / 0.5, 0.0, 1.0)
+	_dessiner_objet(_file[0][1], Vector2(640, 320 + sin(t * 2.0) * 3.0) + tremble, 0.9 * ease(pop, -2.2) if pop < 1.0 else 0.9)
+	# Objets en vol vers leur caisse (arc + rotation + rétrécissement).
+	for v in _vols.duplicate():
+		var k: float = (t - v["t"]) / 0.32
+		if k >= 1.0:
+			_vols.erase(v)
+			continue
+		var p: Vector2 = Vector2(640, 320).lerp(v["cible"] + Vector2(0, -60), k) + Vector2(0, -160.0 * sin(k * PI))
+		draw_set_transform(p, k * TAU * 0.6, Vector2.ONE * lerpf(0.9, 0.45, k))
+		var tex: Texture2D = OBJETS[v["forme"]]
+		draw_texture(tex, -tex.get_size() / 2.0)
+		draw_set_transform(Vector2.ZERO)
+	ecrire(_file[0][0], Vector2(640, 415), 27, Color("F0E5D0"))
+	ecrire("BOIS • CLOUS • CORDES", Vector2(302, 540), 25)
+	ecrire("←  GAUCHE  /  TOUCHE Q", Vector2(302, 600), 22)
+	ecrire("FEUILLES • PIERRES", Vector2(977, 540), 25)
+	ecrire("BRANCHES POURRIES", Vector2(977, 570), 22)
+	ecrire("DROITE  /  TOUCHE D  →", Vector2(977, 615), 22)
+	ecrire("Choisis la bonne caisse pour réparer le pont !", Vector2(640, 690), 22, Color("D7B982"))
+
+
+## Chrono : passe au rouge et pulse dans les 5 dernières secondes, avec un tic par seconde.
+func _dessiner_chrono(pos: Vector2) -> void:
+	var reste := ceili(_temps)
+	if en_jeu and _temps <= 5.0:
+		if reste != _dernier_tic:
+			_dernier_tic = reste
+			AudioManager.jouer("chrono")
+		var k := 1.0 + 0.25 * absf(sin(_temps * PI))
+		draw_set_transform(pos, 0.0, Vector2(k, k))
+		ecrire("Temps : %d s" % reste, Vector2.ZERO, 26, Color("FF6B5A"))
+		draw_set_transform(Vector2.ZERO)
+	else:
+		ecrire("Temps : %d s" % reste, pos, 26, Color("F0E5D0"))
 
 
 func _dessiner_objet(forme: String, c: Vector2, e: float) -> void:
-	draw_set_transform(c, 0.0, Vector2(e, e))
-	match forme:
-		"planche":
-			draw_rect(Rect2(-70, -20, 140, 40), Color("A9743F"))
-			draw_line(Vector2(-55, -6), Vector2(55, -6), Color("7A4C2A"), 3.0)
-			draw_line(Vector2(-40, 8), Vector2(60, 8), Color("7A4C2A"), 3.0)
-		"clous":
-			for x in [-34.0, 0.0, 34.0]:
-				draw_rect(Rect2(x - 12, -48, 24, 10), Color("55575E"))
-				draw_colored_polygon(PackedVector2Array([Vector2(x - 6, -38), Vector2(x + 6, -38), Vector2(x, 48)]), Color("77787E"))
-		"corde":
-			for rayon in [55.0, 38.0, 21.0]:
-				draw_arc(Vector2.ZERO, rayon, 0, TAU, 32, Color("B8892F"), 9.0)
-		"feuille":
-			draw_colored_polygon(PackedVector2Array([Vector2(-62, 0), Vector2(-20, -36), Vector2(34, -26),
-					Vector2(64, 0), Vector2(34, 26), Vector2(-20, 36)]), Color("4F9A3C"))
-			draw_line(Vector2(-70, 0), Vector2(55, 0), Color("2F6B25"), 4.0)
-		"pierre":
-			draw_colored_polygon(PackedVector2Array([Vector2(-55, 25), Vector2(-40, -28), Vector2(8, -46),
-					Vector2(52, -16), Vector2(48, 32), Vector2(-8, 44)]), Color("8B8C90"))
-		"branche":
-			draw_line(Vector2(-60, 30), Vector2(55, -30), Color("4A3A2A"), 12.0)
-			draw_line(Vector2(-12, 5), Vector2(-25, -38), Color("4A3A2A"), 8.0)
-			draw_line(Vector2(18, -11), Vector2(46, 18), Color("4A3A2A"), 7.0)
-			draw_circle(Vector2(8, -6), 9, Color("7D8F4E"))
-	draw_set_transform(Vector2.ZERO)
+	var tex: Texture2D = OBJETS[forme]
+	var taille := tex.get_size() * e * 1.45
+	draw_texture_rect(tex, Rect2(c - taille / 2.0 + Vector2(-6, 8), taille), false, Color(0, 0, 0, 0.35))
+	draw_texture_rect(tex, Rect2(c - taille / 2.0, taille), false)

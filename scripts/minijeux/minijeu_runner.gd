@@ -1,6 +1,7 @@
 extends Minijeu
 
 const Art = preload("res://scripts/art.gd")
+## Minijeu 3 : runner en vue latérale. Le décor défile, Corentin saute.
 
 const DISTANCE := 16000.0
 const VITESSE_DEPART := 330.0
@@ -10,6 +11,7 @@ const X_JOUEUR := 260.0
 const IMPULSION := 820.0
 const GRAVITE := 2200.0
 const INVULNERABILITE := 1.5
+## Obstacles [type, largeur, hauteur]. Tous se franchissent d'un saut.
 const TYPES := [["racine", 80.0, 32.0], ["rocher", 60.0, 58.0], ["tronc", 72.0, 66.0], ["branche", 56.0, 82.0]]
 const CIEL = preload("res://assets/images/environments/runner_ciel.png")
 const ARBRES_LOIN = preload("res://assets/images/environments/runner_arbres_loin.png")
@@ -20,6 +22,7 @@ const LUEUR = preload("res://assets/images/effects/lueur.png")
 const LUCIOLE = preload("res://assets/images/effects/luciole.png")
 const SOUS_BOIS = preload("res://assets/images/environments/runner_sous_bois.png")
 const OBSCURITE = preload("res://assets/images/effects/obscurite.png")
+## Images des obstacles : leur emprise est la taille de collision, avec 20 px de marge autour.
 const OBSTACLES_IMG := {
 	"racine": preload("res://assets/images/objects/obstacle_racine.png"),
 	"rocher": preload("res://assets/images/objects/obstacle_rocher.png"),
@@ -33,7 +36,9 @@ var hauteur := 0.0
 var _vitesse_saut := 0.0
 var _saut_demande := 0.0
 var _invulnerable := 0.0
+## Chaque obstacle : { "x" (position sur le parcours), "type", "l", "h" }
 var obstacles: Array = []
+# --- État purement visuel (game feel)
 var _en_l_air := false
 var _ecrase := -10.0
 var _coeur_perdu := -10.0
@@ -46,6 +51,7 @@ func _ready() -> void:
 			+ "Tu as 3 vies. Atteins l'entrée du phare !")
 
 
+## Les écarts grandissent avec la vitesse : il reste toujours le temps de réagir.
 func _generer() -> void:
 	var x := 900.0
 	while x < DISTANCE - 700.0:
@@ -60,6 +66,7 @@ func vitesse_a(d: float) -> float:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if en_jeu and event.is_action_pressed("sauter"):
+		# Mémorisé un court instant si on appuie juste avant d'atterrir.
 		_saut_demande = 0.12
 
 
@@ -114,6 +121,7 @@ func _atterrir() -> void:
 	Effets.particules("poussiere", Vector2(X_JOUEUR, SOL), 10)
 
 
+## Heurt d'un obstacle : tout le corps du jeu réagit (son, image figée, secousse, éclats, cœur perdu).
 func _retour_choc(o: Dictionary) -> void:
 	var pos := Vector2(X_JOUEUR + o["x"] - distance, SOL - o["h"] * 0.6)
 	AudioManager.jouer("choc")
@@ -128,7 +136,9 @@ func _retour_choc(o: Dictionary) -> void:
 
 func _draw() -> void:
 	draw_texture(CIEL, Vector2.ZERO)
+	# Parallaxe : arbres lointains lents, arbres proches plus rapides, sol à la vitesse du joueur.
 	_defiler(ARBRES_LOIN, distance * 0.18, 70.0)
+	# Rayon lunaire traversant la canopée et lucioles.
 	draw_colored_polygon(PackedVector2Array([Vector2(720, 0), Vector2(940, 0),
 			Vector2(1120, 500), Vector2(530, 500)]), Color(0.62, 0.75, 0.92, 0.06))
 	_defiler(SOUS_BOIS, distance * 0.3, 150.0)
@@ -144,6 +154,7 @@ func _draw() -> void:
 		var x: float = X_JOUEUR + o["x"] - distance
 		if x > -100.0 and x < 1380.0:
 			_dessiner_obstacle(o, x)
+	# Entrée du phare.
 	var arrivee := X_JOUEUR + DISTANCE - distance
 	if arrivee < 1400.0:
 		draw_texture(PHARE_IMG, Vector2(arrivee, SOL - 400))
@@ -151,23 +162,27 @@ func _draw() -> void:
 	var maintenant := Time.get_ticks_msec() / 1000.0
 	var centre := Vector2(X_JOUEUR, SOL - 20 - hauteur)
 	if _invulnerable <= 0.0 or int(_invulnerable * 10.0) % 2 == 0:
+		# Écrasement à l'atterrissage, étirement en l'air.
 		var k := clampf(1.0 - (maintenant - _ecrase) / 0.18, 0.0, 1.0)
 		var etire := clampf(absf(_vitesse_saut) / IMPULSION, 0.0, 1.0) * 0.12 if hauteur > 0.0 else 0.0
 		var sx := 1.0 + 0.25 * k - etire * 0.5
 		var sy := 1.0 - 0.22 * k + etire
 		Art.perso(self, centre + Vector2(0, -4), "Corentin", true, 1.0, 1.0, Vector2(sx, sy))
+	# --- Obscurité : seul le halo de la lanterne de Corentin éclaire le sentier devant lui.
 	var vacille := 1.0 + 0.03 * sin(maintenant * 13.0) + 0.02 * sin(maintenant * 29.0)
 	var lumiere := Vector2(X_JOUEUR + 230.0, SOL - 70.0 - hauteur * 0.3)
 	draw_set_transform(lumiere, 0.0, Vector2(vacille, vacille))
 	draw_texture(OBSCURITE, -OBSCURITE.get_size() / 2.0)
 	draw_set_transform(Vector2.ZERO)
 	var lanterne := centre + Vector2(13, -6)
+	# Flaque de lumière chaude sur le sentier et halo qui enveloppe Corentin.
 	draw_texture_rect(LUEUR, Rect2(Vector2(X_JOUEUR + 120, SOL + 10) - Vector2(330, 70) * vacille, Vector2(660, 140) * vacille),
 			false, Color(1.0, 0.7, 0.35, 0.28))
 	draw_texture_rect(LUEUR, Rect2(lumiere - Vector2(420, 300), Vector2(840, 600)), false, Color(1.0, 0.78, 0.45, 0.10))
 	draw_texture_rect(LUEUR, Rect2(lanterne - Vector2(190, 190) * vacille, Vector2(380, 380) * vacille), false,
 			Color(1.0, 0.72, 0.32, 0.55))
 	draw_texture_rect(LUEUR, Rect2(lanterne - Vector2(12, 12), Vector2(24, 24)), false, Color(1.0, 0.95, 0.7, 0.95))
+	# Le phare se devine au loin et sa lumière grandit à mesure qu'on approche.
 	var approche := clampf(distance / DISTANCE, 0.0, 1.0)
 	var phare_x := minf(X_JOUEUR + DISTANCE - distance + 65.0, 1400.0)
 	draw_texture_rect(LUEUR, Rect2(Vector2(phare_x, 180) - Vector2(300, 300) * (0.4 + approche),
@@ -182,6 +197,7 @@ func _draw() -> void:
 	ecrire("↑  /  ESPACE : SAUTER", Vector2(640, 660), 24, Color("FFF3D7"))
 
 
+## Dessine une bande raccordable de 1280 px qui défile vers la gauche.
 func _defiler(tex: Texture2D, decalage: float, y: float) -> void:
 	var x := -fposmod(decalage, 1280.0)
 	draw_texture(tex, Vector2(x, y))

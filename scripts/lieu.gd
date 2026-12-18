@@ -1,5 +1,7 @@
 class_name Lieu
 extends Node2D
+
+const Art = preload("res://scripts/art.gd")
 ## Scène de base d'un lieu : un écran fixe de 1280 x 720.
 ## Chaque lieu hérite de ce script et redéfinit au besoin :
 ##   _construire()    : collisions et zones du décor ;
@@ -15,7 +17,7 @@ extends Node2D
 @export var dialogue_arrivee := ""
 @export var taille_ecran := Vector2(1280, 720)
 
-const ENCRE := Color("101830")
+const ENCRE := Color("3A2E28")
 
 var _label_hud: Label
 var _label_objectif: Label
@@ -139,21 +141,20 @@ func _creer_hud() -> void:
 	couche.layer = 10
 	add_child(couche)
 	var panneau := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(ENCRE, 0.82)
-	style.set_corner_radius_all(8)
-	style.set_content_margin_all(10)
+	var style := Art.panneau(Art.UI_NUIT, 20.0, 12.0, Color(1, 1, 1, 0.92))
 	panneau.add_theme_stylebox_override("panel", style)
 	panneau.position = Vector2(12, 10)
 	couche.add_child(panneau)
 	var boite := VBoxContainer.new()
 	panneau.add_child(boite)
 	_label_hud = Label.new()
-	_label_hud.add_theme_font_size_override("font_size", 20)
+	_label_hud.add_theme_font_size_override("font_size", 21)
+	_label_hud.add_theme_color_override("font_color", Art.CREME)
+	_label_hud.add_theme_font_override("font", Art.POLICE_GRASSE)
 	boite.add_child(_label_hud)
 	_label_objectif = Label.new()
 	_label_objectif.add_theme_font_size_override("font_size", 17)
-	_label_objectif.add_theme_color_override("font_color", Color("F5D76E"))
+	_label_objectif.add_theme_color_override("font_color", Art.OR)
 	boite.add_child(_label_objectif)
 	_maj_hud()
 
@@ -167,4 +168,5 @@ func _maj_hud() -> void:
 
 func _on_progression(_nom: String) -> void:
 	_maj_hud()
+	Effets.rebond(_label_objectif, 0.25, 0.5)
 	queue_redraw()

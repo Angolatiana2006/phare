@@ -32,6 +32,9 @@ func _afficher_fin() -> void:
 	titre.text = "FIN — PHARE DE KERLOUAN"
 	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	titre.add_theme_font_size_override("font_size", 56)
+	titre.add_theme_font_override("font", preload("res://assets/fonts/CormorantGaramond-Bold.woff2"))
+	titre.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.06, 0.85))
+	titre.add_theme_constant_override("outline_size", 10)
 	boite.add_child(titre)
 	var bouton := Button.new()
 	bouton.text = "Recommencer"
@@ -48,6 +51,6 @@ func _afficher_fin() -> void:
 
 func _draw() -> void:
 	super()
-	bateau(bateau_position + Vector2(0, sin(temps * 1.5) * 4.0), Color("C0392B"), [Color("2E86AB"), Color("F5B700")])
+	bateau(bateau_position + Vector2(0, sin(temps * 1.5) * 4.0), Color("C0392B"), ["Jean", "Yves"])
 	draw_string(ThemeDB.fallback_font, bateau_position + Vector2(-80, -84), "Jean et Yves",
 			HORIZONTAL_ALIGNMENT_CENTER, 160, 18, Color.WHITE)

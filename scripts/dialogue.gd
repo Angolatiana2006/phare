@@ -1,4 +1,6 @@
 extends CanvasLayer
+
+const Art = preload("res://scripts/art.gd")
 ## Boîte de dialogue globale (autoload « Dialogue »).
 ##
 ## Usage :
@@ -56,6 +58,7 @@ func _jouer_donnees(nom: String, lignes: Array, effets: Dictionary) -> void:
 	_index = 0
 	_nom_defaut = nom
 	_panneau.visible = true
+	_animer_entree()
 	_afficher_ligne()
 	await dialogue_fini
 
@@ -77,6 +80,17 @@ func _afficher_ligne() -> void:
 		_tween.kill()
 	_tween = create_tween()
 	_tween.tween_property(_label_texte, "visible_ratio", 1.0, maxf(0.2, texte.length() * 0.02))
+
+
+## La boîte glisse depuis le bas avec un léger rebond (purement visuel).
+func _animer_entree() -> void:
+	_panneau.modulate.a = 0.0
+	_panneau.offset_top = -170
+	_panneau.offset_bottom = 0
+	var t := create_tween().set_parallel(true)
+	t.tween_property(_panneau, "modulate:a", 1.0, 0.2)
+	t.tween_property(_panneau, "offset_top", -200.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(_panneau, "offset_bottom", -30.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _input(event: InputEvent) -> void:
@@ -120,10 +134,7 @@ func _charger() -> void:
 
 func _construire() -> void:
 	_panneau = PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("222E76")
-	style.set_corner_radius_all(14)
-	style.set_content_margin_all(18)
+	var style := Art.boite(Art.CREME, Art.BRUN, 22)
 	_panneau.add_theme_stylebox_override("panel", style)
 	add_child(_panneau)
 	_panneau.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -139,12 +150,15 @@ func _construire() -> void:
 
 	_label_nom = Label.new()
 	_label_nom.add_theme_font_size_override("font_size", 24)
-	_label_nom.add_theme_color_override("font_color", Color("76B729"))
+	_label_nom.add_theme_font_override("font", Art.POLICE_GRASSE)
+	_label_nom.add_theme_color_override("font_color", Art.CREME)
+	_label_nom.add_theme_stylebox_override("normal", Art.boite(Art.BLEU))
+	_label_nom.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	boite.add_child(_label_nom)
 
 	_label_texte = Label.new()
 	_label_texte.add_theme_font_size_override("font_size", 26)
-	_label_texte.add_theme_color_override("font_color", Color.WHITE)
+	_label_texte.add_theme_color_override("font_color", Art.BRUN)
 	_label_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label_texte.custom_minimum_size = Vector2(1100, 70)
 	boite.add_child(_label_texte)
@@ -152,6 +166,6 @@ func _construire() -> void:
 	var aide := Label.new()
 	aide.text = "Appuyez sur E, Espace ou Entrée"
 	aide.add_theme_font_size_override("font_size", 16)
-	aide.add_theme_color_override("font_color", Color(1, 1, 1, 0.6))
+	aide.add_theme_color_override("font_color", Art.BLEU)
 	aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	boite.add_child(aide)
