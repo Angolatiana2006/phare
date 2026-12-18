@@ -1,5 +1,6 @@
 extends Lieu
-## Scène 1 : la plage après le naufrage. Le chemin mène à la carte.
+const FOND = preload("res://assets/images/backgrounds/plage.png")
+const LUEUR = preload("res://assets/images/effects/lueur.png")
 
 const ROCHERS := [Vector2(430, 170), Vector2(560, 600), Vector2(820, 130), Vector2(300, 250), Vector2(960, 540)]
 
@@ -19,18 +20,18 @@ func _objectif() -> String:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 1280, 720), Color("E3CF9B"))
-	draw_rect(Rect2(940, 0, 340, 720), Color("8E9A62"))
-	draw_rect(Rect2(0, 0, 250, 720), Color("123A63"))
-	for y in range(30, 720, 60):
-		draw_arc(Vector2(130, y), 34, 0.3, PI - 0.3, 12, Color("3F7FB5"), 4.0)
-		draw_circle(Vector2(254, y + 20), 14, Color("BFD8E6"))
-	draw_polyline(PackedVector2Array([Vector2(470, 400), Vector2(800, 350), Vector2(1280, 315)]), Color("B39264"), 70.0)
-	# Bateau brisé en deux.
-	draw_colored_polygon(PackedVector2Array([Vector2(280, 450), Vector2(360, 440), Vector2(345, 500), Vector2(300, 495)]), Color("8A5A33"))
-	draw_colored_polygon(PackedVector2Array([Vector2(378, 455), Vector2(450, 430), Vector2(430, 495), Vector2(385, 500)]), Color("7A4C2A"))
-	draw_line(Vector2(330, 450), Vector2(420, 560), Color("D9C9A3"), 7.0)
-	for r in ROCHERS:
-		ellipse(r, Vector2(42, 30), Color("77787E"))
-	ecrire("Bateau échoué", Vector2(360, 535), 18)
+	draw_texture(FOND, Vector2.ZERO)
+	var t := Time.get_ticks_msec() / 1000.0
+	for i in 14:
+		var y := 40.0 + i * 49.0
+		var x := 30.0 + fposmod(t * 9.0 + i * 113.0, 190.0)
+		var a := 0.5 + 0.5 * sin(t * 1.7 + i * 2.1)
+		draw_texture_rect(LUEUR, Rect2(x - 14, y - 3, 28, 6), false, Color(0.75, 0.86, 1.0, 0.35 * a))
+	var ressac := 0.5 + 0.5 * sin(t * 0.9)
+	draw_texture_rect(LUEUR, Rect2(200, -40, 70, 800), false, Color(0.85, 0.92, 1.0, 0.10 * ressac))
+	ecrire("Bateau échoué", Vector2(360, 545), 18)
 	ecrire("Pont →", Vector2(1210, 240), 24)
+
+
+func _process(_delta: float) -> void:
+	queue_redraw()
