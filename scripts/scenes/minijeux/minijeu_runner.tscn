@@ -1,8 +1,0 @@
-[gd_scene load_steps=2 format=3]
-
-[ext_resource type="Script" path="res://scripts/minijeux/minijeu_runner.gd" id="s"]
-
-[node name="MinijeuRunner" type="Node2D"]
-script = ExtResource("s")
-nom_minijeu = "runner"
-drapeau_reussite = "runner_termine"

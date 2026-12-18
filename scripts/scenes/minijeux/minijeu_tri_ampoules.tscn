@@ -1,8 +1,0 @@
-[gd_scene load_steps=2 format=3]
-
-[ext_resource type="Script" path="res://scripts/minijeux/minijeu_tri_ampoules.gd" id="s"]
-
-[node name="MinijeuTriAmpoules" type="Node2D"]
-script = ExtResource("s")
-nom_minijeu = "tri_ampoules"
-drapeau_reussite = "ampoules_triees"

@@ -10,6 +10,50 @@
         "texte": "À son bord, Corentin. Il ne reconnaît pas cette côte."
       }
     ]
-  }
-  
+  },
+  "naufrage": {
+    "lignes": [
+      {
+        "nom": "Corentin",
+        "texte": "Où suis-je ? Mon bateau est détruit..."
+      },
+      {
+        "nom": "Corentin",
+        "texte": "Je dois prévenir le village. Mais comment ?"
+      },
+      {
+        "nom": "Corentin",
+        "texte": "J'ai encore ma radio de bord."
+      },
+      {
+        "nom": "Corentin",
+        "texte": "Jean ? Yves ? Vous m'entendez ?"
+      },
+      {
+        "nom": "Jean (radio)",
+        "texte": "Corentin ! On te reçoit ! Où es-tu ?"
+      },
+      {
+        "nom": "Corentin",
+        "texte": "Je ne sais pas. Une île inconnue."
+      },
+      {
+        "nom": "Yves (radio)",
+        "texte": "Regarde autour de toi. Il y a un phare ?"
+      },
+      {
+        "nom": "Corentin",
+        "texte": "Oui, un vieux phare. Mais il est éteint."
+      },
+      {
+        "nom": "Jean (radio)",
+        "texte": "Vérifie s'il y a des habitants sur l'île, demande-leur comment allumer le phare et on viendra te sauver."
+      },
+      {
+        "nom": "Corentin",
+        "texte": "Compris. Je vais trouver comment l'allumer."
+      }
+    ],
+    "pose_drapeau": "naufrage_vu"
+  }  
 }
