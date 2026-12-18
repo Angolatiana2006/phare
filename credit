@@ -1,0 +1,43 @@
+Images
+| Dossier | Contenu 
+|---|---
+| `backgrounds/` | plage, pont (cassé / réparé), village, forêt, phare (éteint / allumé / intérieur), carte, ouverture (tempête), fin (ciel dégagé) 
+| `characters/` | Corentin, Margueritte, Robert, Pêcheur, Voisine, Jean, Yves — 12 images de 64 × 96 (respiration + marche) 
+| `objects/` | matériaux du tri, ampoules, ronces, porte, mécanisme, bateaux en deux couches (arrière / coque), obstacles de la course 
+| `environments/` | ateliers des mini-jeux, calques de parallaxe de la course (ciel, arbres, sous-bois, sentier de terre), entrée du phare 
+| `effects/` | halo, faisceau du phare, luciole, vignettage, obscurité du runner, rayons de victoire, particules (étincelle, confetti, éclat, scintillement) | `
+| `ui/` | panneaux papier et nuit (9-patch), boutons, étiquettes, touche « E » 
+
+Polices
+| Fichier | Police | Source | Licence |
+|---|---|---|---|---|
+| `CormorantGaramond-Bold.woff2` (titres) | Cormorant Garamond (sous-ensemble latin) | paquet npm `@fontsource/cormorant-garamond` 5.3.1 — https://fontsource.org/fonts/cormorant-garamond | SIL Open Font License 1.1 (`assets/fonts/OFL-CormorantGaramond.txt`) |
+| `Nunito-Regular.woff2`, `Nunito-Bold.woff2`, `Nunito-ExtraBold.woff2` (textes, chiffres) | Nunito (sous-ensemble latin) | paquet npm `@fontsource/nunito` 5.3.1 — https://fontsource.org/fonts/nunito | SIL Open Font License 1.1 (`assets/fonts/OFL-Nunito.txt`) |
+
+Sons
+| Utilisation dans le jeu | Fichier du jeu | Son d'origine (identifiant) | Fichier dans le paquet |
+|---|---|---|---|
+| Objet ajouté à l'inventaire | `assets/audio/sfx/collecte.wav` | « Success, sparkle » (`notification-success-sparkle`) | `sounds/notifications/notification-success-sparkle.flac` |
+| Bon classement (tri des matériaux) | `assets/audio/sfx/correct.wav` | « Impact, medium, on a firm surface » (`impact-medium-firm`) | `sounds/impacts/impact-medium-firm.flac` |
+| Bonne ampoule ramassée | `assets/audio/sfx/ampoule.wav` | « Glass touch » (`foley-glass-touch`) | `sounds/foley/foley-glass-touch.flac` |
+| Bonne ampoule ramassée (accent) | `assets/audio/sfx/pop.wav` | « Pop in, medium » (`pop-medium-in`) | `sounds/pops/pop-medium-in.flac` |
+| Erreur de tri, ampoule cassée, choc dans la course | `assets/audio/sfx/erreur.wav` | « Failure, thud » (`notification-failure-thud`) | `sounds/notifications/notification-failure-thud.flac` |
+| Ampoule cassée ramassée | `assets/audio/sfx/verre_casse.wav` | « Burst » (`appear-burst`) | `sounds/appear-and-vanish/appear-burst.flac` |
+| Saut dans la course | `assets/audio/sfx/saut.wav` | « Whoosh, fast and soft » (`whoosh-fast-soft`) | `sounds/whooshes/whoosh-fast-soft.flac` |
+| Retombée après un saut | `assets/audio/sfx/atterrissage.wav` | « Impact, medium, on a soft surface » (`impact-medium-soft`) | `sounds/impacts/impact-medium-soft.flac` |
+| Heurt d'un obstacle (pierre, racine…) et ronces | `assets/audio/sfx/choc.wav` | « Impact, heavy, on a hard surface » (`impact-heavy-hard`) | `sounds/impacts/impact-heavy-hard.flac` |
+| Défi réussi | `assets/audio/sfx/victoire.wav` | « Success, fanfare » (`notification-success-fanfare`) | `sounds/notifications/notification-success-fanfare.flac` |
+| Écran de victoire (confettis) | `assets/audio/sfx/eclat_victoire.wav` | « Confetti burst » (`celebration-confetti`) | `sounds/celebration/celebration-confetti.flac` |
+| Défi raté | `assets/audio/sfx/defaite.wav` | « Failure, minor » (`notification-failure-minor`) | `sounds/notifications/notification-failure-minor.flac` |
+| Écran d'échec | `assets/audio/sfx/game_over.wav` | « Boom hit, strong » (`boom-hit-strong`) | `sounds/booms-and-bass/boom-hit-strong.flac` |
+| Le phare s'allume | `assets/audio/sfx/lumiere.wav` | « Shimmer, long, bright » (`shimmer-long-bright`) | `sounds/shimmers/shimmer-long-bright.flac` |
+| Changement de scène | `assets/audio/sfx/transition.wav` | « Whoosh, slow and soft » (`whoosh-slow-soft`) | `sounds/whooshes/whoosh-slow-soft.flac` |
+| Boutons des écrans de règles et de résultat | `assets/audio/ui/clic.wav` | « Button click, soft » (`click-button-soft`) | `sounds/interface/click-button-soft.flac` |
+| Ouverture d'un dialogue et réplique suivante | `assets/audio/ui/page.wav` | « Page turn » (`props-page-turn`) | `sounds/everyday-props/props-page-turn.flac` |
+| Défilement du score | `assets/audio/ui/tic.wav` | « Hover tick, firm » (`click-hover-firm`) | `sounds/interface/click-hover-firm.flac` |
+| 5 dernières secondes d'un tri | `assets/audio/ui/chrono.wav` | « Blip, clear » (`digital-blip-clear`) | `sounds/digital/digital-blip-clear.flac` |
+| Apparition de l'écran de règles | `assets/audio/ui/carte.wav` | « Flip, slow » (`appear-flip-slow`) | `sounds/appear-and-vanish/appear-flip-slow.flac` |
+
+bruit de pas : Kenney (https://www.kenney.nl)
+utilisation : `assets/audio/characters/pas_kenney.wav` (utilisé pour tous les sols, avec une hauteur différente pour le sable, la terre, l'herbe et la pierre) |
+licence : `assets/audio/licences/NOTICE-Kenney-via-netforge.txt`
