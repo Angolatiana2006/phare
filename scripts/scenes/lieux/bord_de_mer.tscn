@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/lieux/bord_de_mer.gd" id="s"]
+[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="j"]
+
+[node name="BordDeMer" type="Node2D"]
+script = ExtResource("s")
+nom_lieu = "bord_de_mer"
+titre = "Bord de mer"
+dialogue_arrivee = "naufrage"
+
+[node name="Depart" type="Marker2D" parent="."]
+position = Vector2(470, 400)
+
+[node name="Joueur" parent="." instance=ExtResource("j")]
+position = Vector2(470, 400)

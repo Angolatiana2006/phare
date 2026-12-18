@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/lieux/foret.gd" id="s"]
+[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="j"]
+
+[node name="Foret" type="Node2D"]
+script = ExtResource("s")
+nom_lieu = "foret"
+titre = "La forêt"
+dialogue_arrivee = "foret_arrivee"
+
+[node name="Depart" type="Marker2D" parent="."]
+position = Vector2(150, 625)
+
+[node name="Joueur" parent="." instance=ExtResource("j")]
+position = Vector2(150, 625)
