@@ -16,7 +16,7 @@ signal fini(reussi: bool, score: int)
 ## Drapeau posé dans GameState en cas de réussite.
 @export var drapeau_reussite := ""
 
-const ENCRE := Color("3A2E28")
+const ENCRE := Color("101830")
 
 ## Vrai pendant que la partie est en cours.
 var en_jeu := false
@@ -52,7 +52,7 @@ func terminer(reussi: bool, score: int, raison := "") -> void:
 		GameState.poser_drapeau(drapeau_reussite)
 	fini.emit(reussi, score)
 
-	var fond := Color("5CB85C").darkened(0.45) if reussi else Color("D9534F").darkened(0.45)
+	var fond := Color(0.08, 0.3, 0.18, 0.93) if reussi else Color(0.45, 0.12, 0.12, 0.93)
 	var boite: VBoxContainer = _creer_ecran(fond).get_meta("boite")
 	_texte(boite, "Défi réussi !" if reussi else "Défi raté…", 56)
 	_texte(boite, (raison + "\n" if raison != "" else "") + "Score : " + str(score), 28)

@@ -191,6 +191,18 @@
         "texte": "La forêt ? Regarde bien où tu mets les pieds."
       }
     ]
+  },
+  "foret_arrivee": {
+    "lignes": [
+      {
+        "nom": "Narrateur",
+        "texte": "Corentin entre dans une forêt sombre et dense. La forêt est profonde et très silencieuse. Des branches, des racines, des pièges : il faut avancer sans se blesser."
+      },
+      {
+        "nom": "Narrateur",
+        "texte": "Aidez-le à atteindre le gardien du phare sans toucher les obstacles."
+      }
+    ]
   }
   
 }
