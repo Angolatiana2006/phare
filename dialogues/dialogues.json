@@ -76,7 +76,121 @@
       }
     ],
     "pose_drapeau": "pont_annonce"
+  },
+  "village_arrivee": {
+    "lignes": [
+      {
+        "nom": "Narrateur",
+        "texte": "Corentin arrive dans un petit village côtier."
+      }
+    ]
+  },
+  "margueritte_rencontre": {
+    "lignes": [
+      {
+        "nom": "Corentin",
+        "texte": "Bonsoir, quelqu'un peut m'aider ? Mon bateau a dérivé, je cherche à allumer le phare pour que mes amis me retrouvent."
+      },
+      {
+        "nom": "Margueritte",
+        "texte": "Le phare ? Il est éteint depuis des années."
+      },
+      {
+        "nom": "Margueritte",
+        "texte": "Mais je peux te donner une ampoule adaptée, et j'en ai une chez moi."
+      },
+      {
+        "nom": "Margueritte",
+        "texte": "Aide-moi d'abord à trier mes ampoules."
+      },
+      {
+        "nom": "Margueritte",
+        "texte": "Rejoins-moi devant ma maison."
+      }
+    ],
+    "pose_drapeau": "margueritte_parlee"
+  },
+  "margueritte_attente": {
+    "lignes": [
+      {
+        "nom": "Margueritte",
+        "texte": "Ma porte est juste là. Les ampoules t'attendent !"
+      }
+    ]
+  },
+  "margueritte_merci": {
+    "lignes": [
+      {
+        "nom": "Margueritte",
+        "texte": "Bravo ! Tu as bien travaillé."
+      },
+      {
+        "nom": "Margueritte",
+        "texte": "Tiens, voici l'ampoule du phare. Prends-en soin."
+      },
+      {
+        "nom": "Corentin",
+        "texte": "Merci beaucoup, mais est-ce que vous savez où se trouve la clé du phare ?"
+      },
+      {
+        "nom": "Margueritte",
+        "texte": "Il y a un gardien de phare dans la forêt, trouve-le... mais attention, la forêt est un peu dangereuse, sois prudent."
+      },
+      {
+        "nom": "Corentin",
+        "texte": "Merci à vous, je serai prudent."
+      }
+    ],
+    "donne_objet": "Ampoule du phare",
+    "pose_drapeau": "ampoule_obtenue"
+  },
+  "margueritte_apres": {
+    "lignes": [
+      {
+        "nom": "Margueritte",
+        "texte": "Le gardien est dans la forêt. Sois prudent."
+      }
+    ]
+  },
+  "margueritte_fin": {
+    "lignes": [
+      {
+        "nom": "Margueritte",
+        "texte": "Tu as la clé ? Vite, le phare t'attend !"
+      }
+    ]
+  },
+  "pecheur": {
+    "lignes": [
+      {
+        "nom": "Pêcheur",
+        "texte": "Sacrée tempête ce soir. Va voir Margueritte, près du chemin."
+      }
+    ]
+  },
+  "pecheur_apres": {
+    "lignes": [
+      {
+        "nom": "Pêcheur",
+        "texte": "Une ampoule neuve ! Il ne te manque que la clé."
+      }
+    ]
+  },
+  "voisine": {
+    "lignes": [
+      {
+        "nom": "Voisine",
+        "texte": "Personne n'a vu le phare allumé depuis longtemps."
+      }
+    ]
+  },
+  "voisine_apres": {
+    "lignes": [
+      {
+        "nom": "Voisine",
+        "texte": "La forêt ? Regarde bien où tu mets les pieds."
+      }
+    ]
   }
-  
   
 }
