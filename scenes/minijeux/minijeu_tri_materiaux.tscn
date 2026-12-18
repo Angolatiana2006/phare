@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/minijeux/minijeu_tri_materiaux.gd" id="s"]
+
+[node name="MinijeuTriMateriaux" type="Node2D"]
+script = ExtResource("s")
+nom_minijeu = "tri_materiaux"
+drapeau_reussite = "pont_repare"
