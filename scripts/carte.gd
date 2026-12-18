@@ -1,4 +1,6 @@
 extends Node2D
+const FOND = preload("res://assets/images/backgrounds/carte.png")
+const Art = preload("res://scripts/art.gd")
 ## Carte de progression : quatre étapes reliées, débloquées par les drapeaux.
 
 ## drapeau_requis ouvre l'étape, drapeau_fini la marque terminée.
@@ -52,15 +54,34 @@ func _creer_bouton(etape: Dictionary) -> void:
 	bouton.disabled = situation == "verrouillée"
 	bouton.add_theme_font_size_override("font_size", 22)
 	for nom_style in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var style := StyleBoxFlat.new()
-		style.bg_color = COULEURS[situation]
+		var teinte: Color = COULEURS[situation]
 		if nom_style == "hover":
-			style.bg_color = style.bg_color.lightened(0.15)
-		style.set_corner_radius_all(18)
-		style.set_border_width_all(6 if nom_style == "focus" else 2)
-		style.border_color = Color.WHITE
-		style.draw_center = nom_style != "focus"
+			teinte = teinte.lightened(0.15)
+		var style: StyleBox
+		if nom_style == "focus":
+			var cadre := StyleBoxFlat.new()
+			cadre.draw_center = false
+			cadre.set_corner_radius_all(18)
+			cadre.set_border_width_all(5)
+			cadre.border_color = Color.WHITE
+			cadre.set_expand_margin_all(3)
+			style = cadre
+		else:
+			style = Art.panneau(Art.UI_BOUTON_NEUTRE, 16.0, 10.0, teinte)
 		bouton.add_theme_stylebox_override(nom_style, style)
+	for nom_couleur in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_disabled_color"]:
+		bouton.add_theme_color_override(nom_couleur, Color.WHITE)
+	bouton.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.08, 0.9))
+	bouton.add_theme_constant_override("outline_size", 6)
+	bouton.add_theme_font_override("font", Art.POLICE_GRASSE)
+	for signal_survol in [bouton.mouse_entered, bouton.focus_entered]:
+		signal_survol.connect(func():
+			bouton.pivot_offset = bouton.size / 2.0
+			bouton.create_tween().tween_property(bouton, "scale", Vector2(1.08, 1.08), 0.15).set_trans(Tween.TRANS_BACK)
+			AudioManager.jouer("ui", -12.0))
+	for signal_sortie in [bouton.mouse_exited, bouton.focus_exited]:
+		signal_sortie.connect(func():
+			bouton.create_tween().tween_property(bouton, "scale", Vector2.ONE, 0.15))
 	bouton.pressed.connect(func():
 		if not Dialogue.actif:
 			Transition.aller_vers(etape["scene"]))
@@ -69,20 +90,10 @@ func _creer_bouton(etape: Dictionary) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 1280, 720), Color("123A63"))
-	draw_colored_polygon(PackedVector2Array([Vector2(90, 420), Vector2(220, 220), Vector2(520, 120),
-			Vector2(820, 190), Vector2(1100, 90), Vector2(1230, 260), Vector2(1100, 500),
-			Vector2(760, 600), Vector2(330, 620), Vector2(140, 540)]), Color("B9A878"))
-	for i in ETAPES.size() - 1:
-		var ouvert := GameState.a_drapeau(ETAPES[i]["drapeau_fini"])
-		draw_dashed_line(ETAPES[i]["position"], ETAPES[i + 1]["position"],
-				Color.WHITE if ouvert else Color("6B5F45"), 8.0, 22.0)
+	draw_texture(FOND, Vector2.ZERO)
 	var police := ThemeDB.fallback_font
-	draw_string(police, Vector2(0, 60), "Carte de l'île", HORIZONTAL_ALIGNMENT_CENTER, 1280, 36, Color.WHITE)
-	draw_string(police, Vector2(0, 660), "Clique sur une étape, ou choisis avec les flèches puis Entrée.",
-			HORIZONTAL_ALIGNMENT_CENTER, 1280, 22, Color.WHITE)
-	var x := 300.0
-	for nom in COULEURS:
-		draw_rect(Rect2(x, 682, 20, 20), COULEURS[nom])
-		draw_string(police, Vector2(x + 28, 699), nom, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
-		x += 180.0
+	draw_string_outline(Art.POLICE_TITRE, Vector2(0, 62), "Carte de l'île", HORIZONTAL_ALIGNMENT_CENTER, 1280, 40, 8,
+			Color(0.02, 0.03, 0.06, 0.7))
+	draw_string(Art.POLICE_TITRE, Vector2(0, 62), "Carte de l'île", HORIZONTAL_ALIGNMENT_CENTER, 1280, 40, Color("#FFF2D8"))
+	draw_string(police, Vector2(0, 660), "Choisis une étape pour continuer ton aventure.",
+			HORIZONTAL_ALIGNMENT_CENTER, 1280, 22, Color("#F7EBD8"))
