@@ -1,4 +1,6 @@
 extends Lieu
+const FOND = preload("res://assets/images/backgrounds/village.png")
+const LUEUR = preload("res://assets/images/effects/lueur.png")
 ## Étape 2 : le village côtier. Margueritte, sa maison et le tri des ampoules.
 
 const MINIJEU := "res://scenes/minijeux/minijeu_tri_ampoules.tscn"
@@ -45,29 +47,19 @@ func _objectif() -> String:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 1280, 720), Color("A98F6B"))
-	draw_rect(Rect2(0, 360, 1280, 100), Color("C9B48C"))
-	draw_rect(Rect2(1070, 270, 80, 90), Color("C9B48C"))
-	for i in MAISONS.size():
-		var m: Rect2 = MAISONS[i]
-		draw_rect(m, Color("8A5A33"))
-		draw_colored_polygon(PackedVector2Array([m.position + Vector2(-15, 45), m.position + Vector2(m.size.x / 2.0, -30),
-				m.position + Vector2(m.size.x + 15, 45)]), Color("6E2F22"))
-		draw_rect(Rect2(m.position.x + m.size.x / 2.0 - 24, m.end.y - 66, 48, 66), Color("3E2817"))
-		for x in [24.0, m.size.x - 64.0]:
-			draw_rect(Rect2(m.position + Vector2(x, 70), Vector2(40, 36)), Color("F5D76E"))
+	draw_texture(FOND, Vector2.ZERO)
+	# Légères lueurs animées des lanternes et du feu de camp, sans assombrir le décor.
+	var t := Time.get_ticks_msec() / 1000.0
+	var pulse := 0.92 + 0.08 * sin(t * 1.7)
+	for p in [Vector2(925, 490), Vector2(1010, 500), Vector2(1140, 520)]:
+		var r := 46.0 * pulse
+		draw_texture_rect(LUEUR, Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(1.0, 0.78, 0.40, 0.22))
+	var flamme := 0.8 + 0.12 * sin(t * 9.0) + 0.08 * sin(t * 23.0)
+	draw_texture_rect(LUEUR, Rect2(Vector2(720, 612) - Vector2(90, 90) * flamme, Vector2(180, 180) * flamme), false,
+			Color(1.0, 0.62, 0.25, 0.30))
 	ecrire("Maison de Margueritte", Vector2(1100, 62), 18)
-	# Feu de camp.
-	draw_line(Vector2(615, 535), Vector2(665, 505), Color("4A2E1A"), 10.0)
-	draw_line(Vector2(615, 505), Vector2(665, 535), Color("4A2E1A"), 10.0)
-	draw_colored_polygon(PackedVector2Array([Vector2(620, 522), Vector2(640, 472), Vector2(660, 522)]), Color("E4572E"))
-	draw_colored_polygon(PackedVector2Array([Vector2(630, 522), Vector2(640, 495), Vector2(650, 522)]), Color("F5B700"))
-	# Décor : tonneaux, filets, buissons.
-	for p in [Vector2(380, 280), Vector2(410, 265), Vector2(850, 610)]:
-		draw_circle(p, 20, Color("6B4A2B"))
-	for i in 5:
-		draw_line(Vector2(180 + i * 22, 570), Vector2(180 + i * 22, 650), Color("6B6450"), 2.0)
-		draw_line(Vector2(180, 570 + i * 20), Vector2(268, 570 + i * 20), Color("6B6450"), 2.0)
-	for p in [Vector2(80, 300), Vector2(790, 290), Vector2(1200, 600), Vector2(450, 660)]:
-		draw_circle(p, 30, Color("4F6B3A"))
-	ecrire("← Carte", Vector2(60, 590), 20)
+
+
+## Rafraîchit l'affichage à chaque image (lumières et reflets animés). Aucune logique de jeu.
+func _process(_delta: float) -> void:
+	queue_redraw()
