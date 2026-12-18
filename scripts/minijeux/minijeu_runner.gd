@@ -1,5 +1,6 @@
 extends Minijeu
-## Minijeu 3 : runner en vue latérale. Le décor défile, Corentin saute.
+
+const Art = preload("res://scripts/art.gd")
 
 const DISTANCE := 16000.0
 const VITESSE_DEPART := 330.0
@@ -9,8 +10,22 @@ const X_JOUEUR := 260.0
 const IMPULSION := 820.0
 const GRAVITE := 2200.0
 const INVULNERABILITE := 1.5
-## Obstacles [type, largeur, hauteur]. Tous se franchissent d'un saut.
 const TYPES := [["racine", 80.0, 32.0], ["rocher", 60.0, 58.0], ["tronc", 72.0, 66.0], ["branche", 56.0, 82.0]]
+const CIEL = preload("res://assets/images/environments/runner_ciel.png")
+const ARBRES_LOIN = preload("res://assets/images/environments/runner_arbres_loin.png")
+const ARBRES_PRES = preload("res://assets/images/environments/runner_arbres_pres.png")
+const SOL_IMG = preload("res://assets/images/environments/runner_sol.png")
+const PHARE_IMG = preload("res://assets/images/environments/runner_phare.png")
+const LUEUR = preload("res://assets/images/effects/lueur.png")
+const LUCIOLE = preload("res://assets/images/effects/luciole.png")
+const SOUS_BOIS = preload("res://assets/images/environments/runner_sous_bois.png")
+const OBSCURITE = preload("res://assets/images/effects/obscurite.png")
+const OBSTACLES_IMG := {
+	"racine": preload("res://assets/images/objects/obstacle_racine.png"),
+	"rocher": preload("res://assets/images/objects/obstacle_rocher.png"),
+	"tronc": preload("res://assets/images/objects/obstacle_tronc.png"),
+	"branche": preload("res://assets/images/objects/obstacle_branche.png"),
+}
 
 var vies := 3
 var distance := 0.0
@@ -18,8 +33,10 @@ var hauteur := 0.0
 var _vitesse_saut := 0.0
 var _saut_demande := 0.0
 var _invulnerable := 0.0
-## Chaque obstacle : { "x" (position sur le parcours), "type", "l", "h" }
 var obstacles: Array = []
+var _en_l_air := false
+var _ecrase := -10.0
+var _coeur_perdu := -10.0
 
 
 func _ready() -> void:
@@ -29,7 +46,6 @@ func _ready() -> void:
 			+ "Tu as 3 vies. Atteins l'entrée du phare !")
 
 
-## Les écarts grandissent avec la vitesse : il reste toujours le temps de réagir.
 func _generer() -> void:
 	var x := 900.0
 	while x < DISTANCE - 700.0:
@@ -44,7 +60,6 @@ func vitesse_a(d: float) -> float:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if en_jeu and event.is_action_pressed("sauter"):
-		# Mémorisé un court instant si on appuie juste avant d'atterrir.
 		_saut_demande = 0.12
 
 
@@ -53,13 +68,20 @@ func _physics_process(delta: float) -> void:
 		distance += vitesse_a(distance) * delta
 		_invulnerable = maxf(0.0, _invulnerable - delta)
 		if _saut_demande > 0.0 and hauteur <= 0.0:
+			AudioManager.jouer("jump")
+			Effets.particules("poussiere", Vector2(X_JOUEUR, SOL))
 			_vitesse_saut = IMPULSION
 			_saut_demande = 0.0
 		_saut_demande = maxf(0.0, _saut_demande - delta)
+		if hauteur <= 0.0 and _saut_demande <= 0.0:
+			AudioManager.pas()
 		_vitesse_saut -= GRAVITE * delta
 		hauteur = maxf(0.0, hauteur + _vitesse_saut * delta)
 		if hauteur <= 0.0:
 			_vitesse_saut = 0.0
+		if _en_l_air and hauteur <= 0.0:
+			_atterrir()
+		_en_l_air = hauteur > 0.0
 		_verifier_chocs()
 		if en_jeu and distance >= DISTANCE:
 			terminer(true, vies)
@@ -72,6 +94,8 @@ func _verifier_chocs() -> void:
 	for o in obstacles:
 		var ecart: float = o["x"] - distance
 		if absf(ecart) < o["l"] / 2.0 + 14.0 and hauteur < o["h"] - 8.0:
+			AudioManager.jouer("error")
+			_retour_choc(o)
 			vies -= 1
 			_invulnerable = INVULNERABILITE
 			# Position sûre : sol dégagé devant le joueur, progression conservée.
@@ -84,55 +108,88 @@ func _verifier_chocs() -> void:
 			return
 
 
+func _atterrir() -> void:
+	_ecrase = Time.get_ticks_msec() / 1000.0
+	AudioManager.jouer("atterrissage")
+	Effets.particules("poussiere", Vector2(X_JOUEUR, SOL), 10)
+
+
+func _retour_choc(o: Dictionary) -> void:
+	var pos := Vector2(X_JOUEUR + o["x"] - distance, SOL - o["h"] * 0.6)
+	AudioManager.jouer("choc")
+	Effets.ralenti(0.09)
+	Effets.secousse(0.75)
+	Effets.douleur(0.75)
+	Effets.particules("debris" if o["type"] in ["rocher", "racine"] else "bois", pos)
+	Effets.particules("poussiere", Vector2(X_JOUEUR, SOL))
+	Effets.texte_flottant(Vector2(X_JOUEUR, SOL - 120), "Aïe !", Color("FF8A7A"))
+	_coeur_perdu = Time.get_ticks_msec() / 1000.0
+
+
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 1280, 720), Color("1B2B22"))
+	draw_texture(CIEL, Vector2.ZERO)
+	_defiler(ARBRES_LOIN, distance * 0.18, 70.0)
+	draw_colored_polygon(PackedVector2Array([Vector2(720, 0), Vector2(940, 0),
+			Vector2(1120, 500), Vector2(530, 500)]), Color(0.62, 0.75, 0.92, 0.06))
+	_defiler(SOUS_BOIS, distance * 0.3, 150.0)
+	_defiler(ARBRES_PRES, distance * 0.4, 150.0)
+	var t := Time.get_ticks_msec() / 1000.0
 	for i in 12:
-		var x := fposmod(i * 150.0 - distance * 0.4, 1800.0) - 200.0
-		draw_rect(Rect2(x, 230, 34, SOL - 230), Color("2A3B2A"))
-		draw_circle(Vector2(x + 17, 230), 76, Color("22422A"))
-	draw_rect(Rect2(0, SOL, 1280, 720 - SOL), Color("4A3A28"))
-	for i in 16:
-		var x := fposmod(i * 90.0 - distance, 1440.0) - 80.0
-		draw_line(Vector2(x, SOL + 40), Vector2(x + 40, SOL + 40), Color("6B5535"), 6.0)
+		var lx := fposmod(float(i * 113) - distance * 0.35, 1240.0) + 20.0
+		var ly := 300.0 + float((i * 47) % 180) + sin(t * 1.3 + i) * 6.0
+		draw_texture_rect(LUEUR, Rect2(lx - 16, ly - 16, 32, 32), false, Color(0.95, 0.82, 0.42, 0.28))
+		draw_texture_rect(LUCIOLE, Rect2(lx - 4, ly - 4, 8, 8), false)
+	_defiler(SOL_IMG, distance, SOL - 20.0)
 	for o in obstacles:
 		var x: float = X_JOUEUR + o["x"] - distance
 		if x > -100.0 and x < 1380.0:
 			_dessiner_obstacle(o, x)
-	# Entrée du phare.
 	var arrivee := X_JOUEUR + DISTANCE - distance
 	if arrivee < 1400.0:
-		draw_rect(Rect2(arrivee, 140, 130, SOL - 140), Color("C9CACD"))
-		draw_rect(Rect2(arrivee + 35, SOL - 100, 60, 100), Color("3E2817"))
+		draw_texture(PHARE_IMG, Vector2(arrivee, SOL - 400))
 		ecrire("Phare", Vector2(arrivee + 65, 120), 28)
+	var maintenant := Time.get_ticks_msec() / 1000.0
+	var centre := Vector2(X_JOUEUR, SOL - 20 - hauteur)
 	if _invulnerable <= 0.0 or int(_invulnerable * 10.0) % 2 == 0:
-		var centre := Vector2(X_JOUEUR, SOL - 20 - hauteur)
-		draw_circle(centre, 20, Color("76B729"))
-		draw_circle(centre + Vector2(8, -5), 3, ENCRE)
-		var pas := sin(distance * 0.06) * 9.0
-		draw_line(centre + Vector2(-8, 16), centre + Vector2(-8 + pas, 20), ENCRE, 6.0)
-		draw_line(centre + Vector2(8, 16), centre + Vector2(8 - pas, 20), ENCRE, 6.0)
-	ecrire("Vies : " + "● ".repeat(vies) + "○ ".repeat(3 - vies), Vector2(170, 55), 30, Color("FF8B7E"))
+		var k := clampf(1.0 - (maintenant - _ecrase) / 0.18, 0.0, 1.0)
+		var etire := clampf(absf(_vitesse_saut) / IMPULSION, 0.0, 1.0) * 0.12 if hauteur > 0.0 else 0.0
+		var sx := 1.0 + 0.25 * k - etire * 0.5
+		var sy := 1.0 - 0.22 * k + etire
+		Art.perso(self, centre + Vector2(0, -4), "Corentin", true, 1.0, 1.0, Vector2(sx, sy))
+	var vacille := 1.0 + 0.03 * sin(maintenant * 13.0) + 0.02 * sin(maintenant * 29.0)
+	var lumiere := Vector2(X_JOUEUR + 230.0, SOL - 70.0 - hauteur * 0.3)
+	draw_set_transform(lumiere, 0.0, Vector2(vacille, vacille))
+	draw_texture(OBSCURITE, -OBSCURITE.get_size() / 2.0)
+	draw_set_transform(Vector2.ZERO)
+	var lanterne := centre + Vector2(13, -6)
+	draw_texture_rect(LUEUR, Rect2(Vector2(X_JOUEUR + 120, SOL + 10) - Vector2(330, 70) * vacille, Vector2(660, 140) * vacille),
+			false, Color(1.0, 0.7, 0.35, 0.28))
+	draw_texture_rect(LUEUR, Rect2(lumiere - Vector2(420, 300), Vector2(840, 600)), false, Color(1.0, 0.78, 0.45, 0.10))
+	draw_texture_rect(LUEUR, Rect2(lanterne - Vector2(190, 190) * vacille, Vector2(380, 380) * vacille), false,
+			Color(1.0, 0.72, 0.32, 0.55))
+	draw_texture_rect(LUEUR, Rect2(lanterne - Vector2(12, 12), Vector2(24, 24)), false, Color(1.0, 0.95, 0.7, 0.95))
+	var approche := clampf(distance / DISTANCE, 0.0, 1.0)
+	var phare_x := minf(X_JOUEUR + DISTANCE - distance + 65.0, 1400.0)
+	draw_texture_rect(LUEUR, Rect2(Vector2(phare_x, 180) - Vector2(300, 300) * (0.4 + approche),
+			Vector2(600, 600) * (0.4 + approche)), false, Color(1.0, 0.85, 0.5, 0.15 + 0.35 * approche * approche))
+	var choc := clampf(1.0 - (maintenant - _coeur_perdu) / 0.5, 0.0, 1.0)
+	draw_set_transform(Vector2(170, 55) + Vector2(sin(maintenant * 80.0), 0) * 6.0 * choc, 0.0, Vector2.ONE * (1.0 + 0.35 * choc))
+	ecrire("VIES : " + "♥ ".repeat(vies) + "♡ ".repeat(3 - vies), Vector2.ZERO, 30, Color("FF4A3A") if choc > 0.0 else Color("D9534F"))
+	draw_set_transform(Vector2.ZERO)
 	ecrire("Vitesse : niveau %d" % (1 + int(4.0 * minf(distance / DISTANCE, 0.99))), Vector2(1090, 55), 28)
-	barre(Rect2(340, 90, 600, 26), distance / DISTANCE, Color("F5D76E"))
+	barre(Rect2(340, 90, 600, 26), distance / DISTANCE, Color("F4B942"))
 	ecrire("Progression vers le phare : %d %%" % int(100.0 * minf(distance / DISTANCE, 1.0)), Vector2(640, 60), 22)
-	ecrire("↑ (ou Espace) : sauter", Vector2(640, 660), 24)
+	ecrire("↑  /  ESPACE : SAUTER", Vector2(640, 660), 24, Color("FFF3D7"))
+
+
+func _defiler(tex: Texture2D, decalage: float, y: float) -> void:
+	var x := -fposmod(decalage, 1280.0)
+	draw_texture(tex, Vector2(x, y))
+	draw_texture(tex, Vector2(x + 1280.0, y))
 
 
 func _dessiner_obstacle(o: Dictionary, x: float) -> void:
 	var l: float = o["l"]
 	var h: float = o["h"]
-	match o["type"]:
-		"racine":
-			draw_polyline(PackedVector2Array([Vector2(x - l / 2, SOL), Vector2(x - l / 4, SOL - h), Vector2(x, SOL - 8),
-					Vector2(x + l / 4, SOL - h), Vector2(x + l / 2, SOL)]), Color("B08250"), 10.0)
-		"rocher":
-			draw_colored_polygon(PackedVector2Array([Vector2(x - l / 2, SOL), Vector2(x - l / 4, SOL - h),
-					Vector2(x + l / 4, SOL - h + 8), Vector2(x + l / 2, SOL)]), Color("9A9CA3"))
-		"tronc":
-			draw_rect(Rect2(x - l / 2, SOL - h, l, h), Color("8A5A33"))
-			draw_circle(Vector2(x, SOL - h / 2), h / 4.0, Color("C99A63"))
-		"branche":
-			# Branche basse : elle part d'un piquet, à hauteur de poitrine.
-			draw_line(Vector2(x + 18, SOL), Vector2(x + 18, SOL - h), Color("6B4A2B"), 12.0)
-			draw_line(Vector2(x + 24, SOL - h + 8), Vector2(x - l / 2, SOL - h + 14), Color("A9743F"), 14.0)
-			draw_circle(Vector2(x - l / 2, SOL - h + 8), 11, Color("4F9A3C"))
+	draw_texture_rect(LUEUR, Rect2(x - l * 0.7, SOL - 8, l * 1.4, 16), false, Color(0, 0, 0, 0.5))
+	draw_texture(OBSTACLES_IMG[o["type"]], Vector2(x - l / 2.0 - 20.0, SOL - h - 20.0))
